@@ -1,16 +1,10 @@
 import { SSHLogEvent } from "../types/SSHLogEvent";
 import { normalizeTimestamp, TimestampContext } from "../utils/timestampNormalizer";
+import type { BruteForceAlert } from "../types/BruteForceAlert";
 
 export interface BruteForceConfig {
     threshold: number;
     windowSeconds: number;
-}
-
-export interface BruteForceAlert {
-    sourceIp: string;
-    failedAttempts: number;
-    startTime: string;
-    endTime: string;
 }
 
 export interface BruteForceResult {
@@ -97,7 +91,9 @@ export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig
                                 sourceIp,
                                 failedAttempts: right - episodeStart + 1,
                                 startTime: new Date(timestamps[episodeStart]).toISOString(),
-                                endTime: new Date(timestamps[right]).toISOString()
+                                endTime: new Date(timestamps[right]).toISOString(),
+                                alertType: "SSH_BRUTE_FORCE",
+                                severity: "MEDIUM"
                             };
 
                             alerts.push(alert);
