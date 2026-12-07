@@ -3,6 +3,9 @@ import busboy from "busboy";
 import { parseSSHLog } from "../parsers/sshParser";
 import { SSHLogEvent } from "../types/SSHLogEvent";
 import { detectBruteForce } from "../services/bruteForceDetection";
+import { detectAccountCompromise } from "../services/accountCompromiseDetector";
+import type { ThreatAlert } from "../types/ThreatAlert";
+
 
 export function uploadLog(req: Request, res: Response) {
 
@@ -190,10 +193,24 @@ export function uploadLog(req: Request, res: Response) {
 
         try {
         
-        const {alerts, skippedTimestamps} = detectBruteForce(parsedEvents, {
+        const bruteForceResult = detectBruteForce(parsedEvents, {
             threshold: 5,
             windowSeconds: 60
         }, context);
+
+        const accountCompromiseResult = detectAccountCompromise(parsedEvents, {
+            threshold: 5,
+            windowSeconds: 60
+        }, context);
+
+        const skippedTimestamps = new Set<SSHLogEvent>(
+            [...bruteForceResult.skippedEvents,
+            ...accountCompromiseResult.skippedEvents]
+        ).size
+        const alerts: ThreatAlert[] = [
+            ...bruteForceResult.alerts,
+            ...accountCompromiseResult.alerts
+        ];
 
         return res.status(200).json({
             message : "File uploaded and parsed successfully",
@@ -205,7 +222,7 @@ export function uploadLog(req: Request, res: Response) {
         })
 
         } catch(error) {
-            console.error("Brute-force detection failed:", error);
+            console.error("Threat detection failed:", error);
             return res.status(500).json({
                 "error": "Failed to analyze uploaded logs"
             })

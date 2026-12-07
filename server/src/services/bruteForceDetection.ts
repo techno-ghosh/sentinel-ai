@@ -9,7 +9,7 @@ export interface BruteForceConfig {
 
 export interface BruteForceResult {
     alerts: BruteForceAlert[];
-    skippedTimestamps: number;
+    skippedEvents: Set<SSHLogEvent>;
 }
 
 export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig, context?: TimestampContext): BruteForceResult {
@@ -22,7 +22,7 @@ export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig
     }
 
     const alerts: BruteForceAlert[] = [];
-    let skippedTimestamps = 0;
+    const skippedEvents = new Set<SSHLogEvent>();
 
     const attemptsByIp = new Map<string, SSHLogEvent[]>();
 
@@ -32,7 +32,7 @@ export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig
             continue;
         }
         if(!event.timestamp) {
-            skippedTimestamps++;
+            skippedEvents.add(event)
             continue;
         }
 
@@ -54,7 +54,7 @@ export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig
 
             const normalizedTimestamp = normalizeTimestamp(event.timestamp, context);
             if(normalizedTimestamp === null ) {
-                skippedTimestamps++;
+                skippedEvents.add(event)
                 return normalizedTimestamp;
             }
 
@@ -113,7 +113,7 @@ export function detectBruteForce(events: SSHLogEvent[], config: BruteForceConfig
 
      return {
         alerts,
-        skippedTimestamps
+        skippedEvents
      };
 
 }
