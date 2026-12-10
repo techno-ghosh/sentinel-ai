@@ -20,6 +20,14 @@ export function detectAccountCompromise(
     config: AccountCompromiseConfig, 
     context?: TimestampContext): AccountCompromiseResult {
 
+
+    if(!Number.isInteger(config.threshold) || config.threshold <= 0) {
+        throw new RangeError("Invalid threshold value")
+    }
+    if(!Number.isFinite(config.windowSeconds) || config.windowSeconds <= 0) {
+        throw new RangeError("Invalid window seconds value")
+    }
+
     const attemptsByAccount = new Map<string, NormalizedSSHLogEvent[]>();
     const skippedEvents = new Set<SSHLogEvent>();
 

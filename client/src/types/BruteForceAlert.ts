@@ -1,6 +1,7 @@
-export interface BruteForceAlert {
+import type { SecurityAlert } from "./SecurityAlert";
+
+export interface BruteForceAlert extends SecurityAlert {
     sourceIp: string;
     failedAttempts: number;
-    startTime: string;
-    endTime: string;
+    alertType: "SSH_BRUTE_FORCE"
 }

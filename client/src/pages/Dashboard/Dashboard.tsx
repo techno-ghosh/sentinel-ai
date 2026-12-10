@@ -6,9 +6,9 @@ import { SSHEventMobileCard } from "../../components/SSHEventMobileCard/SSHEvent
 import "./Dashboard.css";
 import { SecurityLogFilters } from "../../components/SecurityLogFilters/SecurityLogFilters";
 import type { SSHEventTypeFilter } from "../../types/SSHEventTypeFilter";
-import type { BruteForceAlert } from "../../types/BruteForceAlert";
 import type { LogUploadResponse } from "../../types/LogUploadResponse";
 import ThreatAlertCard from "../../components/ThreatAlertCard/ThreatAlertCard";
+import type { ThreatAlert } from "../../types/ThreatAlert";
 
 function Dashboard() {
 
@@ -17,7 +17,7 @@ function Dashboard() {
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [eventTypeFilter, setEventTypeFilter] = useState<SSHEventTypeFilter>("ALL");
 
-    const [alerts, setAlerts] = useState<BruteForceAlert[]>([]);
+    const [alerts, setAlerts] = useState<ThreatAlert[]>([]);
     const [skippedTimeStamps, setSkippedTimestamps] = useState<number>(0);
     const [hasAnalysed, setHasAnalysed] = useState<boolean>(false);
 
@@ -51,13 +51,20 @@ function Dashboard() {
             <section className="threat-alerts-panel">
                 <h2>Detected Threats</h2>
                 { (!hasAnalysed && alerts.length === 0) && (<p> Upload a log file to begin threat analysis. </p>)  }
-                { (hasAnalysed && alerts.length === 0) && (<p> No brute-force threats detected in analyzed events. </p>)  }
+                { (hasAnalysed && alerts.length === 0) && (<p> No threats detected in analyzed events. </p>)  }
                 { (hasAnalysed && alerts.length > 0) && (
                     <p>Total threats detected: {alerts.length}</p>
                     )}
-                { skippedTimeStamps > 0 && (<p> { skippedTimeStamps } failed login events were excluded from threat detection due to missing or invalid timestamp information </p>) }
+                { skippedTimeStamps > 0 && (<p> { skippedTimeStamps } failed authentication events were excluded from threat detection due to missing or invalid timestamp information </p>) }
                 
-                { alerts.map((alert) => <ThreatAlertCard alert = {alert} key={`${alert.sourceIp}-${alert.startTime}`}/>) }
+                { alerts.map((alert) => <ThreatAlertCard 
+                                            alert = {alert} 
+                                            key={ 
+                                                alert.alertType === "SSH_BRUTE_FORCE" ? 
+                                                `${alert.alertType}-${alert.sourceIp}-${alert.startTime}-${alert.endTime}` : 
+                                                `${alert.alertType}-${alert.sourceIp}-${alert.startTime}-${alert.endTime}-${alert.username}-${alert.hostname}` 
+                                                }
+                                        />) }
             </section>
             <section className="security-logs-panel">
                 <h2>Recent Security Logs</h2>
